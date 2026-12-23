@@ -49,26 +49,27 @@ const COUNTRIES = [
   { code: "UA", name: "Ukraine 🇺🇦",         dialCode: "+380", gateway: "paypal"   },
 ];
 
-// ─── Cashfree JS SDK loader ───────────────────────────────────────────────────
+// ─── Razorpay JS SDK loader ───────────────────────────────────────────────────
 
 declare global {
   interface Window {
-    Cashfree?: (config: { mode: string }) => {
-      checkout: (options: Record<string, unknown>) => Promise<{ error?: unknown; redirect?: boolean; paymentDetails?: unknown }>;
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, cb: (response: unknown) => void) => void;
     };
   }
 }
 
-function loadCashfreeSDK(): Promise<void> {
+function loadRazorpaySDK(): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (window.Cashfree) { resolve(); return; }
-    const existing = document.getElementById("cashfree-sdk");
-    if (existing) { resolve(); return; }
-    const script = document.createElement("script");
-    script.id  = "cashfree-sdk";
-    script.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
-    script.onload  = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Cashfree SDK"));
+    if (window.Razorpay) { resolve(); return; }
+    const existing = document.getElementById("razorpay-sdk");
+    if (existing) { existing.addEventListener("load", () => resolve()); return; }
+    const script    = document.createElement("script");
+    script.id       = "razorpay-sdk";
+    script.src      = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload   = () => resolve();
+    script.onerror  = () => reject(new Error("Failed to load Razorpay SDK"));
     document.head.appendChild(script);
   });
 }
@@ -161,59 +162,80 @@ function CheckoutPage() {
     }
   };
 
-  // ── Cashfree flow ────────────────────────────────────────────────────────────
+  // ── Razorpay flow ────────────────────────────────────────────────────────────
 
-  const handleCashfreePayment = async () => {
+  const handleRazorpayPayment = async () => {
     if (!canPay) return;
     setProcessing(true);
 
     try {
-      // Load Cashfree JS SDK
-      await loadCashfreeSDK();
+      // Load Razorpay JS SDK
+      await loadRazorpaySDK();
 
-      if (!window.Cashfree) {
-        throw new Error("Cashfree SDK failed to load");
-      }
+      if (!window.Razorpay) throw new Error("Razorpay SDK failed to load");
 
       // Create order on backend
-      const { data } = await paymentAPI.createCashfreeOrder({
+      const { data } = await paymentAPI.createRazorpayOrder({
         items:      cart.items.map((i) => ({ trackId: i.track.id })),
         buyerPhone: `+91${phone}`,
-        buyerName:  user?.fullName || user?.username || undefined,
       });
 
-      const { paymentSessionId, cashfreeOrderId } = data.data;
+      const { razorpayOrderId, amount, currency, keyId, prefill, amountInr } = data.data;
 
-      // Initialize Cashfree checkout
-      const cashfreeEnv = import.meta.env.VITE_CASHFREE_ENV || "sandbox";
-      const cashfree = window.Cashfree({ mode: cashfreeEnv });
+      // Open Razorpay checkout modal
+      await new Promise<void>((resolve, reject) => {
+        const rzp = new window.Razorpay!({
+          key:         keyId,
+          amount,
+          currency,
+          order_id:    razorpayOrderId,
+          name:        "GhostBus",
+          description: `${cart.items.length} exclusive track${cart.items.length > 1 ? "s" : ""}`,
+          image:       "/favicon.ico",
+          prefill,
+          theme:       { color: "#0a84ff" },
+          modal: {
+            ondismiss: () => {
+              toast.info("Payment cancelled.");
+              setProcessing(false);
+              resolve();
+            },
+          },
+          handler: async (response: {
+            razorpay_payment_id: string;
+            razorpay_order_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              // Verify payment on backend
+              await paymentAPI.verifyRazorpayPayment({
+                razorpayOrderId:   response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              });
+              cart.clear();
+              toast.success("Payment successful! Your files are ready to download.");
+              navigate({ to: "/account/orders" as any });
+              resolve();
+            } catch (err: any) {
+              const msg = err?.response?.data?.message ?? "Payment verification failed. Contact support.";
+              toast.error(msg);
+              setProcessing(false);
+              resolve();
+            }
+          },
+        });
 
-      const result = await cashfree.checkout({
-        paymentSessionId,
-        redirectTarget: "_modal", // opens in modal overlay on same page
+        rzp.on("payment.failed", (response: unknown) => {
+          console.error("[Razorpay] Payment failed:", response);
+          toast.error("Payment failed. Please try again.");
+          setProcessing(false);
+          resolve();
+        });
+
+        rzp.open();
       });
 
-      if (result.error) {
-        toast.error("Payment failed. Please try again.");
-        setProcessing(false);
-        return;
-      }
-
-      // Verify payment with backend
-      const verifyRes = await paymentAPI.verifyCashfreePayment(cashfreeOrderId);
-      const status    = verifyRes.data.data?.status;
-
-      if (status === "COMPLETED") {
-        cart.clear();
-        toast.success("Payment successful! Your files are ready to download.");
-        navigate({ to: "/account/orders" as any });
-      } else if (status === "PENDING") {
-        toast.info("Payment is being processed. Check your orders in a few minutes.");
-        navigate({ to: "/account/orders" as any });
-      } else {
-        toast.error("Payment was not completed. Please try again.");
-        setProcessing(false);
-      }
     } catch (err: any) {
       const msg = err?.response?.data?.message ?? "Payment failed. Please try again.";
       toast.error(msg);
@@ -539,13 +561,13 @@ function CheckoutPage() {
 
                   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
 
-                    {/* ── INDIA: Cashfree button ── */}
+                    {/* ── INDIA: Razorpay button ── */}
                     {isIndia && (
                       <>
                         <button
-                          onClick={handleCashfreePayment}
+                          onClick={handleRazorpayPayment}
                           disabled={processing || inrLoading || !totalInr}
-                          className="w-full h-12 rounded-xl bg-[#FF6600] hover:bg-[#e55a00] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold flex items-center justify-center gap-2 transition shadow-lg"
+                          className="w-full h-12 rounded-xl bg-[#0066cc] hover:bg-[#0052a3] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold flex items-center justify-center gap-2 transition shadow-lg"
                         >
                           {processing ? (
                             <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
@@ -557,10 +579,10 @@ function CheckoutPage() {
                           )}
                         </button>
 
-                        {/* UPI logos */}
+                        {/* Payment method logos */}
                         <div className="flex items-center justify-center gap-3 pt-1">
                           <span className="text-[10px] text-muted-foreground">Accepted:</span>
-                          {["UPI", "PhonePe", "GPay", "Paytm", "Cards"].map((m) => (
+                          {["UPI", "PhonePe", "GPay", "Paytm", "Cards", "NetBanking"].map((m) => (
                             <span key={m} className="text-[10px] px-2 py-0.5 bg-muted rounded-md text-muted-foreground font-medium">{m}</span>
                           ))}
                         </div>
@@ -600,7 +622,7 @@ function CheckoutPage() {
                   <Lock className="w-3 h-3" />
                   <span>
                     {isIndia
-                      ? "Payments secured by Cashfree · 256-bit SSL · PCI-DSS compliant"
+                      ? "Payments secured by Razorpay · 256-bit SSL · PCI-DSS compliant"
                       : "Payments secured by PayPal · 256-bit SSL encryption"}
                   </span>
                 </div>

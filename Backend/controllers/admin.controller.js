@@ -489,6 +489,14 @@ export async function refundOrder(req, res) {
       if (!gatewayRefund.ok) {
         return errorResponse(res, 502, `PayPal refund failed: ${gatewayRefund.error}. Order NOT marked refunded.`);
       }
+    } else if (order.paymentMethod === 'RAZORPAY' && order.razorpayPaymentId) {
+      const { refundRazorpayPayment } = await import('./razorpay.controller.js');
+      // Convert INR to paise for Razorpay refund
+      const amountPaise = Math.round(parseFloat(order.totalAmount) * 100);
+      gatewayRefund = await refundRazorpayPayment(order.razorpayPaymentId, amountPaise);
+      if (!gatewayRefund.ok) {
+        return errorResponse(res, 502, `Razorpay refund failed: ${gatewayRefund.error}. Order NOT marked refunded.`);
+      }
     } else if (order.paymentMethod === 'CASHFREE' && order.cashfreeCfPaymentId) {
       const { refundCashfreePayment } = await import('./cashfree.controller.js');
       gatewayRefund = await refundCashfreePayment(

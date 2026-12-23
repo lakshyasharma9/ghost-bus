@@ -138,11 +138,11 @@ export const paymentAPI = {
   capturePayPalOrder: (paypalOrderId: string) =>
     apiClient.post('/payments/paypal/capture-order', { paypalOrderId }),
 
-  // Cashfree (India)
-  createCashfreeOrder: (data: { items: { trackId: string }[]; buyerPhone: string; buyerName?: string }) =>
-    apiClient.post('/payments/cashfree/create-order', data),
-  verifyCashfreePayment: (cashfreeOrderId: string) =>
-    apiClient.post('/payments/cashfree/verify', { cashfreeOrderId }),
+  // Razorpay (India)
+  createRazorpayOrder: (data: { items: { trackId: string }[]; buyerPhone: string }) =>
+    apiClient.post('/payments/razorpay/create-order', data),
+  verifyRazorpayPayment: (data: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
+    apiClient.post('/payments/razorpay/verify', data),
 };
 
 // Support APIs

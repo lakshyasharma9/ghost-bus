@@ -122,11 +122,15 @@ model Order {
   stripePaymentIntentId String?     @unique @map("stripe_payment_intent_id")
   paypalOrderId         String?     @unique @map("paypal_order_id")
   paypalCaptureId       String?     @unique @map("paypal_capture_id")
-  // Cashfree fields
+  // Cashfree fields (legacy — replaced by Razorpay)
   cashfreeOrderId       String?     @unique @map("cashfree_order_id")
   cashfreeCfPaymentId   String?     @map("cashfree_cf_payment_id")
+  // Razorpay fields
+  razorpayOrderId       String?     @unique @map("razorpay_order_id")
+  razorpayPaymentId     String?     @map("razorpay_payment_id")
+  razorpaySignature     String?     @map("razorpay_signature")
   exchangeRate          Decimal?    @db.Decimal(10, 4) @map("exchange_rate") // EUR→INR rate at time of purchase
-  paymentMethod         String?     @map("payment_method") // 'PAYPAL' | 'CASHFREE'
+  paymentMethod         String?     @map("payment_method") // 'PAYPAL' | 'RAZORPAY'
   buyerCountry          String?     @map("buyer_country") // 'IN' or ISO code
   buyerEmail            String?     @map("buyer_email")
   buyerPhone            String?     @map("buyer_phone")
