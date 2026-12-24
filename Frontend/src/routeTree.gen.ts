@@ -13,6 +13,7 @@ import { Route as WhatIsGhostProductionRouteImport } from './routes/what-is-ghos
 import { Route as WhatIsGhostProducerRouteImport } from './routes/what-is-ghost-producer'
 import { Route as TracksRouteImport } from './routes/tracks'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SellerAgreementRouteImport } from './routes/seller-agreement'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
@@ -42,6 +43,7 @@ import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settin
 import { Route as DashboardKycRouteImport } from './routes/dashboard.kyc'
 import { Route as DashboardEarningsRouteImport } from './routes/dashboard.earnings'
 import { Route as DashboardAnalyticsRouteImport } from './routes/dashboard.analytics'
+import { Route as CheckoutCashfreeReturnRouteImport } from './routes/checkout.cashfree-return'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as AccountSupportRouteImport } from './routes/account.support'
 import { Route as AccountProfileRouteImport } from './routes/account.profile'
@@ -68,6 +70,11 @@ const TracksRoute = TracksRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SellerAgreementRoute = SellerAgreementRouteImport.update({
@@ -215,6 +222,11 @@ const DashboardAnalyticsRoute = DashboardAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => DashboardRoute,
 } as any)
+const CheckoutCashfreeReturnRoute = CheckoutCashfreeReturnRouteImport.update({
+  id: '/cashfree-return',
+  path: '/cashfree-return',
+  getParentRoute: () => CheckoutRoute,
+} as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
@@ -255,7 +267,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteWithChildren
   '/apply-seller': typeof ApplySellerRoute
-  '/checkout': typeof CheckoutRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/dmca': typeof DmcaRoute
@@ -269,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/refund-policy': typeof RefundPolicyRoute
   '/sell': typeof SellRoute
   '/seller-agreement': typeof SellerAgreementRoute
+  '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
   '/tracks': typeof TracksRouteWithChildren
   '/what-is-ghost-producer': typeof WhatIsGhostProducerRoute
@@ -280,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/account/profile': typeof AccountProfileRoute
   '/account/support': typeof AccountSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/cashfree-return': typeof CheckoutCashfreeReturnRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
   '/dashboard/kyc': typeof DashboardKycRoute
@@ -296,7 +310,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/apply-seller': typeof ApplySellerRoute
-  '/checkout': typeof CheckoutRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/dmca': typeof DmcaRoute
   '/faq': typeof FaqRoute
@@ -309,6 +323,7 @@ export interface FileRoutesByTo {
   '/refund-policy': typeof RefundPolicyRoute
   '/sell': typeof SellRoute
   '/seller-agreement': typeof SellerAgreementRoute
+  '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
   '/tracks': typeof TracksRouteWithChildren
   '/what-is-ghost-producer': typeof WhatIsGhostProducerRoute
@@ -320,6 +335,7 @@ export interface FileRoutesByTo {
   '/account/profile': typeof AccountProfileRoute
   '/account/support': typeof AccountSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/cashfree-return': typeof CheckoutCashfreeReturnRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
   '/dashboard/kyc': typeof DashboardKycRoute
@@ -338,7 +354,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteWithChildren
   '/apply-seller': typeof ApplySellerRoute
-  '/checkout': typeof CheckoutRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/dmca': typeof DmcaRoute
@@ -352,6 +368,7 @@ export interface FileRoutesById {
   '/refund-policy': typeof RefundPolicyRoute
   '/sell': typeof SellRoute
   '/seller-agreement': typeof SellerAgreementRoute
+  '/services': typeof ServicesRoute
   '/terms': typeof TermsRoute
   '/tracks': typeof TracksRouteWithChildren
   '/what-is-ghost-producer': typeof WhatIsGhostProducerRoute
@@ -363,6 +380,7 @@ export interface FileRoutesById {
   '/account/profile': typeof AccountProfileRoute
   '/account/support': typeof AccountSupportRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/checkout/cashfree-return': typeof CheckoutCashfreeReturnRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
   '/dashboard/kyc': typeof DashboardKycRoute
@@ -396,6 +414,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/sell'
     | '/seller-agreement'
+    | '/services'
     | '/terms'
     | '/tracks'
     | '/what-is-ghost-producer'
@@ -407,6 +426,7 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/account/support'
     | '/blog/$slug'
+    | '/checkout/cashfree-return'
     | '/dashboard/analytics'
     | '/dashboard/earnings'
     | '/dashboard/kyc'
@@ -436,6 +456,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/sell'
     | '/seller-agreement'
+    | '/services'
     | '/terms'
     | '/tracks'
     | '/what-is-ghost-producer'
@@ -447,6 +468,7 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/account/support'
     | '/blog/$slug'
+    | '/checkout/cashfree-return'
     | '/dashboard/analytics'
     | '/dashboard/earnings'
     | '/dashboard/kyc'
@@ -478,6 +500,7 @@ export interface FileRouteTypes {
     | '/refund-policy'
     | '/sell'
     | '/seller-agreement'
+    | '/services'
     | '/terms'
     | '/tracks'
     | '/what-is-ghost-producer'
@@ -489,6 +512,7 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/account/support'
     | '/blog/$slug'
+    | '/checkout/cashfree-return'
     | '/dashboard/analytics'
     | '/dashboard/earnings'
     | '/dashboard/kyc'
@@ -507,7 +531,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRouteWithChildren
   ApplySellerRoute: typeof ApplySellerRoute
-  CheckoutRoute: typeof CheckoutRoute
+  CheckoutRoute: typeof CheckoutRouteWithChildren
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DmcaRoute: typeof DmcaRoute
@@ -521,6 +545,7 @@ export interface RootRouteChildren {
   RefundPolicyRoute: typeof RefundPolicyRoute
   SellRoute: typeof SellRoute
   SellerAgreementRoute: typeof SellerAgreementRoute
+  ServicesRoute: typeof ServicesRoute
   TermsRoute: typeof TermsRoute
   TracksRoute: typeof TracksRouteWithChildren
   WhatIsGhostProducerRoute: typeof WhatIsGhostProducerRoute
@@ -559,6 +584,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seller-agreement': {
@@ -764,6 +796,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAnalyticsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/checkout/cashfree-return': {
+      id: '/checkout/cashfree-return'
+      path: '/cashfree-return'
+      fullPath: '/checkout/cashfree-return'
+      preLoaderRoute: typeof CheckoutCashfreeReturnRouteImport
+      parentRoute: typeof CheckoutRoute
+    }
     '/blog/$slug': {
       id: '/blog/$slug'
       path: '/blog/$slug'
@@ -839,6 +878,18 @@ const AccountRouteChildren: AccountRouteChildren = {
 const AccountRouteWithChildren =
   AccountRoute._addFileChildren(AccountRouteChildren)
 
+interface CheckoutRouteChildren {
+  CheckoutCashfreeReturnRoute: typeof CheckoutCashfreeReturnRoute
+}
+
+const CheckoutRouteChildren: CheckoutRouteChildren = {
+  CheckoutCashfreeReturnRoute: CheckoutCashfreeReturnRoute,
+}
+
+const CheckoutRouteWithChildren = CheckoutRoute._addFileChildren(
+  CheckoutRouteChildren,
+)
+
 interface DashboardRouteChildren {
   DashboardAnalyticsRoute: typeof DashboardAnalyticsRoute
   DashboardEarningsRoute: typeof DashboardEarningsRoute
@@ -878,7 +929,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRouteWithChildren,
   ApplySellerRoute: ApplySellerRoute,
-  CheckoutRoute: CheckoutRoute,
+  CheckoutRoute: CheckoutRouteWithChildren,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DmcaRoute: DmcaRoute,
@@ -892,6 +943,7 @@ const rootRouteChildren: RootRouteChildren = {
   RefundPolicyRoute: RefundPolicyRoute,
   SellRoute: SellRoute,
   SellerAgreementRoute: SellerAgreementRoute,
+  ServicesRoute: ServicesRoute,
   TermsRoute: TermsRoute,
   TracksRoute: TracksRouteWithChildren,
   WhatIsGhostProducerRoute: WhatIsGhostProducerRoute,

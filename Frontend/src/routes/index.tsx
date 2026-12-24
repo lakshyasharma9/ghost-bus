@@ -160,7 +160,7 @@ interface RecentlySoldItem {
 
 function Home() {
   const [view, setView] = useState<"grid" | "list">("list");
-  const [topTracksView, setTopTracksView] = useState<"grid" | "list">("list");
+  const [topTracksView, setTopTracksView] = useState<"grid" | "list">("grid");
   const [newReleasesPage, setNewReleasesPage] = useState(0);
   const [genres, setGenres] = useState<string[]>([]);
 
@@ -181,7 +181,7 @@ function Home() {
           genre: t.genre,
           bpm: t.bpm || 128,
           musicalKey: t.key || 'C maj',
-          duration: '',
+          duration: t.duration ? `${Math.floor(t.duration / 60)}:${String(Math.floor(t.duration % 60)).padStart(2, '0')}` : '',
           price: t.price,
           artwork: t.coverUrl || '',
           audioUrl: t.previewUrl || '',
@@ -458,31 +458,7 @@ function Home() {
         </div>
       </section>
 
-      {/* ── PAYOUT COUNTER + SELLER SATISFACTION ── */}
-      <section className="container-app pt-24">
-        <div className="rounded-[32px] bg-gradient-to-br from-[#090446] to-[#1a0f8f] text-white p-8 md:p-16 relative overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-primary/20 blur-3xl" />
-          <div className="relative">
-            <div className="label-eyebrow text-white/50 mb-6">Platform Stats</div>
-            <h2 className="font-display text-3xl md:text-4xl font-semibold mb-10">The Most Rewarding Premium EDM Ghost Production Marketplace</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-8">
-              <Metric value={<><AnimatedCounter target={1700000} prefix="€" />+</>} label="Total Producer Payouts" />
-              <Metric value={<><AnimatedCounter target={2400} />+</>} label="Tracks Sold" />
-              <Metric value={<><AnimatedCounter target={98} />%</>} label="Buyer Satisfaction" />
-              <Metric value="24/7" label="Platform Available" />
-            </div>
-            {/* 5/5 Seller Satisfaction */}
-            <div className="flex items-center gap-3 p-4 bg-white/10 rounded-2xl w-fit">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                ))}
-              </div>
-              <span className="font-semibold text-white">5/5 Seller Satisfaction</span>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Platform Stats section removed per client request */}
 
       {/* ── CTA ── */}
       <section className="container-app pt-28">

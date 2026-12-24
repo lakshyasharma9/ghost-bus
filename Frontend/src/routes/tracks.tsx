@@ -48,7 +48,7 @@ function TracksPage() {
           label: t.seller?.fullName || t.seller?.username || 'GhostBus',
           producer: t.seller?.fullName || t.seller?.username || 'Unknown',
           genre: t.genre, bpm: t.bpm || 128, musicalKey: t.key || 'C maj',
-          duration: '5:00', price: t.price, artwork: t.coverUrl || '',
+          duration: t.duration ? `${Math.floor(t.duration / 60)}:${String(Math.floor(t.duration % 60)).padStart(2, '0')}` : '',
           audioUrl: t.previewUrl || '', sold: t.sold || false, hot: false, original: true,
           tags: t.tags || [], description: t.description || '', hasVocals: false,
           seller: t.seller, sellerUsername: t.seller?.username || t.seller?.id,
@@ -214,7 +214,7 @@ function TracksPage() {
           <p className="text-sm text-muted-foreground">Try adjusting your filters.</p>
         </div>
       ) : view === "grid" ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
           {filtered.map((t) => <TrackCard key={t.id} track={t} queue={filtered} />)}
         </div>
       ) : (

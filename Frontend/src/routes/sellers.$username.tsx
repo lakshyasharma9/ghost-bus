@@ -224,10 +224,14 @@ function SellerProfilePage() {
             {seller.username && seller.fullName && (
               <p className="text-sm text-muted-foreground mt-0.5">@{seller.username}</p>
             )}
-            <div className="flex items-center gap-1.5 mt-1 text-xs text-muted-foreground">
-              <Calendar className="w-3.5 h-3.5" />
-              Member since {new Date(seller.memberSince).getFullYear()}
-            </div>
+            {/* VERIFIED ARTIST badge instead of member since */}
+            {seller.sellerVerified && (
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 text-xs font-bold tracking-wide border border-green-500/20">
+                  ✦ VERIFIED ARTIST
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Follow / Edit buttons */}
@@ -264,7 +268,6 @@ function SellerProfilePage() {
         {/* ── Stats ── */}
         <div className="flex items-center gap-5 sm:gap-8 pb-8 border-b border-border flex-wrap">
           <Stat icon={<Music className="w-4 h-4" />} value={seller.stats.availableTracks} label="Available" />
-          <Stat icon={<ShoppingBag className="w-4 h-4" />} value={seller.stats.soldTracks} label="Sold Tracks" />
           <Stat icon={<Users className="w-4 h-4" />} value={seller.stats.followers} label="Followers" />
         </div>
 
@@ -280,16 +283,7 @@ function SellerProfilePage() {
                 <p className="text-sm text-muted-foreground italic">No bio added yet.</p>
               )}
             </div>
-            {seller.sellerVerified && (
-              <div>
-                <div className="label-eyebrow mb-3">Verification</div>
-                <div className="space-y-2 text-sm text-foreground/80">
-                  <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success shrink-0" /> A&R Verified Producer</div>
-                  <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success shrink-0" /> Original Productions Only</div>
-                  <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-success shrink-0" /> Copyright Clean</div>
-                </div>
-              </div>
-            )}
+            {/* Verification section removed — VERIFIED ARTIST shown in name row */}
           </aside>
 
           {/* Track listing */}

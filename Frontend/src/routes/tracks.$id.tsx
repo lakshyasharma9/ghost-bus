@@ -122,15 +122,15 @@ function TooltipRow({ label, detail, tooltipKey, show = true }: { label: string;
 }
 
 // ─── Creation Process tabs ────────────────────────────────────────────────────
-type TabId = "overview" | "setup" | "vocals" | "notes";
+type TabId = "overview" | "setup" | "vocals" | "license";
 
 function CreationProcess({ track, moreTracks }: { track: Track; moreTracks: Track[] }) {
   const [tab, setTab] = useState<TabId>("overview");
   const tabs: { id: TabId; label: string }[] = [
     { id: "overview", label: "Overview" },
-    { id: "setup", label: "Setup" },
-    { id: "vocals", label: "Vocals" },
-    { id: "notes", label: "Notes" },
+    { id: "setup",    label: "Setup" },
+    { id: "vocals",   label: "Vocals" },
+    { id: "license",  label: "License" },
   ];
 
   return (
@@ -323,16 +323,52 @@ function CreationProcess({ track, moreTracks }: { track: Track; moreTracks: Trac
               )}
             </div>
           )}
-          {tab === "notes" && (
-            <div className="p-6 md:p-8">
-              <p className="text-sm text-muted-foreground mb-5">Producer's comments on the creation process.</p>
-              <div className="flex items-start gap-6 py-3.5">
-                <span className="text-sm font-semibold w-28 shrink-0">Process note</span>
-                <span className="flex-1 text-sm text-foreground/80 bg-muted/60 px-4 py-3 rounded-lg leading-relaxed font-mono whitespace-pre-wrap">
-                  {track.vocalType === "ai" ? "I started producing melodic house and then generated the vocals with AI."
-                    : track.vocalType === "exclusive" ? "I composed and recorded the full vocal performance live in studio. Rights are fully transferred to the buyer."
-                    : "A pure instrumental production. Every sound was designed from scratch using custom synthesizer patches."}
-                </span>
+          {tab === "license" && (
+            <div className="p-6 md:p-8 space-y-6">
+              {/* License header */}
+              <div>
+                <h3 className="font-display text-xl font-semibold mb-1">Exclusive Rights Transfer</h3>
+                <p className="text-sm text-muted-foreground">What you receive when you purchase this track — legally binding, permanent, worldwide.</p>
+              </div>
+
+              {/* Rights grid */}
+              <div className="grid sm:grid-cols-2 gap-3">
+                {[
+                  { title: "Exclusive Ownership", desc: "Sold once only. Everything is yours permanently. No one else can buy, use or license this track." },
+                  { title: "Unlimited Streaming", desc: "Publish on Spotify, Apple Music, YouTube, TikTok, Amazon Music, and all major DSPs worldwide." },
+                  { title: "Worldwide Rights", desc: "Full commercial rights in every country, territory and format — forever, no restrictions." },
+                  { title: "Radio & Broadcast", desc: "Release on radio, TV, film, advertising and sync licensing — no extra clearances required." },
+                  { title: "Royalty Collection", desc: "Register with ASCAP, BMI, SOCAN, PRS — collect 100% of all royalties including neighboring rights." },
+                  { title: "Release Under Your Name", desc: "Release the track as your own composition. The producer signs a full NDA on purchase." },
+                ].map((r) => (
+                  <div key={r.title} className="flex items-start gap-3 p-4 rounded-xl bg-muted/50 border border-border">
+                    <div className="w-5 h-5 rounded-full bg-green-500/15 grid place-items-center shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold">{r.title}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{r.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Exclusive Track Assignment */}
+              <div className="p-5 rounded-xl bg-primary/5 border border-primary/20">
+                <div className="flex items-start gap-3">
+                  <svg className="w-5 h-5 text-primary shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                  <div>
+                    <div className="text-sm font-semibold mb-1">Exclusive Track Assignment & Confidentiality Agreement</div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      A legally binding Exclusive Track License and Confidentiality Agreement (NDA) is countersigned by the producer and emailed to you as a PDF upon purchase. This document confirms the full and permanent transfer of all intellectual property rights to you as the sole buyer.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Purchase protection note */}
+              <div className="text-xs text-muted-foreground text-center pt-2">
+                🔒 Purchase protection active · Full rights transfer on payment · Track permanently removed from marketplace after sale
               </div>
             </div>
           )}
@@ -459,11 +495,11 @@ function TrackDetail() {
               {/* Desktop-only artwork */}
               <div className="hidden md:block shrink-0">
                 <div
-                  className="w-[180px] h-[180px] rounded-xl bg-cover bg-center bg-muted shadow-sm"
+                  className="w-[280px] h-[280px] rounded-2xl bg-cover bg-center bg-muted shadow-lg"
                   style={track.artwork ? { backgroundImage: `url(${track.artwork})` } : {}}
                 >
                   {!track.artwork && (
-                    <div className="w-full h-full rounded-xl grid place-items-center bg-gradient-to-br from-[#060226] to-[#1a0f8f]">
+                    <div className="w-full h-full rounded-2xl grid place-items-center bg-gradient-to-br from-[#060226] to-[#1a0f8f]">
                       <span className="text-white font-bold text-3xl">{track.title.charAt(0)}</span>
                     </div>
                   )}
@@ -479,10 +515,14 @@ function TrackDetail() {
                   </h1>
                   <div className="flex items-center gap-1.5 mt-1">
                     <span className="text-muted-foreground text-sm">By</span>
-                    <span className="font-semibold text-sm flex items-center gap-1">
+                    <Link
+                      to="/sellers/$username"
+                      params={{ username: (track as any).sellerUsername || track.producer.toLowerCase().replace(/[^a-z0-9]+/g, '-') }}
+                      className="font-semibold text-sm flex items-center gap-1 hover:text-primary transition-colors"
+                    >
                       {track.producer}
                       <BadgeCheck className="w-3.5 h-3.5 text-primary" />
-                    </span>
+                    </Link>
                   </div>
                 </div>
 
@@ -864,7 +904,7 @@ function TrackDetail() {
               {/* Right side - Description */}
               <div className="flex-1 md:ml-8">
                 <p className="text-muted-foreground text-lg leading-relaxed">
-                  Advanced tech that gives you that little bit of extra peace of mind.
+                  Our built-in security tools guarantee Originality and full ownership rights.
                 </p>
               </div>
             </div>
@@ -876,7 +916,7 @@ function TrackDetail() {
                   <ScanLine className="w-16 h-16" strokeWidth={1.5} />
                 </div>
                 <span className="text-muted-foreground/60 text-base leading-snug max-w-[200px]">
-                  Music<br />Recognition<br />Technology
+                  Originality<br />Verification
                 </span>
               </div>
               
@@ -885,7 +925,7 @@ function TrackDetail() {
                   <Fingerprint className="w-16 h-16" strokeWidth={1.5} />
                 </div>
                 <span className="text-muted-foreground/60 text-base leading-snug max-w-[200px]">
-                  Encrypted<br />Copyright<br />Registration
+                  Secure<br />Ownership<br />Transfer
                 </span>
               </div>
               
@@ -894,7 +934,7 @@ function TrackDetail() {
                   <Cpu className="w-16 h-16" strokeWidth={1.5} />
                 </div>
                 <span className="text-muted-foreground/60 text-base leading-snug max-w-[200px]">
-                  AI-Powered<br />Fraud Detection<br />System
+                  Next-Gen<br />Marketplace<br />Tech
                 </span>
               </div>
             </div>

@@ -6,9 +6,9 @@ export function Footer() {
       <div className="container-app py-10 md:py-16 grid sm:grid-cols-2 md:grid-cols-5 gap-8 md:gap-10">
         {/* Brand column */}
         <div className="md:col-span-2 sm:col-span-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#060226] to-[#1a0a5e] grid place-items-center text-white font-bold text-sm">G</div>
-            <span className="font-semibold tracking-tight text-[17px]">GhostBus</span>
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#060226] to-[#1a0a5e] grid place-items-center text-white font-bold text-lg shadow-[0_6px_20px_rgba(6,2,38,0.4)]">G</div>
+            <span className="font-bold tracking-tight text-2xl">GHOSTBUS</span>
           </div>
           {/* SEO paragraph — required by client spec */}
           <p className="mt-4 text-sm text-muted-foreground max-w-sm leading-relaxed">

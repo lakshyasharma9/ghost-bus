@@ -214,7 +214,13 @@ export const useCart = create<CartState>()(
       clear: () => set({ items: [] }),
       setOpen: (open) => set({ open }),
     }),
-    { name: "ghostbus-cart", storage: createJSONStorage(() => localStorage) },
+    {
+      name: "ghostbus-cart",
+      storage: createJSONStorage(() => localStorage),
+      // Only persist items — never persist open state
+      // (prevents cart drawer showing on page load/refresh)
+      partialize: (state) => ({ items: state.items }),
+    },
   ),
 );
 

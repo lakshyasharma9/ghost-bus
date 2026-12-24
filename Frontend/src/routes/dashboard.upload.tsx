@@ -438,7 +438,7 @@ function UploadPage() {
 function StepMetadata({ meta, setMeta }: { meta: any; setMeta: any }) {
   return (
     <div className="space-y-5">
-      <h2 className="font-semibold text-xl">Step 1 — Track Metadata</h2>
+      <h2 className="font-semibold text-xl">Step 1 — Track Details</h2>
       <Field
         label="Track Title *"
         placeholder="e.g. Midnight Protocol"
